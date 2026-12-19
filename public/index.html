@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wanderly – Tourism Assistant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail">
+    <div class="brand"><span class="logo">W</span><div><h1>Wanderly</h1><p>Your tourism guide</p></div></div>
+    <button class="plan" id="openPlan">Plan my trip</button>
+    <p class="rail-title">Try asking about</p>
+    <button class="chip" data-q="Plan a 3-day trip to Jaipur on a budget.">3 days in Jaipur on a budget</button>
+    <button class="chip" data-q="What are the best places to visit in Kerala and when should I go?">Best of Kerala, and when to go</button>
+    <button class="chip" data-q="Suggest a 5-day itinerary for Paris for first-time visitors.">5-day Paris itinerary</button>
+    <button class="chip" data-q="What should I pack for a trip to the Himalayas in winter?">Packing for the Himalayas</button>
+    <button class="chip" data-q="Which local foods should I try in Mysuru?">Local food in Mysuru</button>
+    <div class="rail-foot">
+      <span class="status" id="status"></span>
+      <button class="ghost" id="clearChat">New chat</button>
+    </div>
+  </aside>
+
+  <main class="chat">
+    <header class="top">
+      <button class="menu" id="menu" aria-label="Open menu">&#9776;</button>
+      <div><h2>Travel assistant</h2><p>Destinations, itineraries, food, budgets and travel tips</p></div>
+    </header>
+    <div class="ctx" id="ctx" hidden><span id="ctxText"></span><button type="button" id="ctxClear">Clear</button></div>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <form class="composer" id="form">
+      <textarea id="input" rows="1" placeholder="Ask about any destination or trip…" aria-label="Message"></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </main>
+</div>
+
+<dialog id="planDlg">
+  <form method="dialog" class="sheet" id="planForm">
+    <h3>Plan my trip</h3>
+    <label>Destination<input type="text" id="pDest" placeholder="e.g. Goa, Jaipur, Paris" required maxlength="80"></label>
+    <div class="grid2">
+      <label>Days<input type="number" id="pDays" min="1" max="30" value="3"></label>
+      <label>Month<input type="text" id="pMonth" placeholder="e.g. December" maxlength="20"></label>
+      <label>Budget<select id="pBudget"><option>budget</option><option selected>mid-range</option><option>luxury</option></select></label>
+      <label>Travellers<input type="text" id="pTrav" placeholder="e.g. 2 friends" maxlength="40"></label>
+    </div>
+    <fieldset><legend>Interests</legend>
+      <label class="chk"><input type="checkbox" value="beaches">Beaches</label>
+      <label class="chk"><input type="checkbox" value="history and culture">History</label>
+      <label class="chk"><input type="checkbox" value="food">Food</label>
+      <label class="chk"><input type="checkbox" value="adventure">Adventure</label>
+      <label class="chk"><input type="checkbox" value="nature and wildlife">Nature</label>
+      <label class="chk"><input type="checkbox" value="shopping">Shopping</label>
+    </fieldset>
+    <div class="row"><button type="button" class="ghost" id="planCancel">Cancel</button><button type="submit" id="planGo">Create plan</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

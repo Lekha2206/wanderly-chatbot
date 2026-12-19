@@ -13,8 +13,10 @@ const configured = () => KEY && KEY !== "PASTE_YOUR_KEY_HERE";
 
 // Allow the page to be opened with VS Code Live Server (port 5500/5501) while this backend runs on 3000
 const LIVE = ["http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:5501", "http://127.0.0.1:5501"];
+const EXTRA = (process.env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
+const originOk = o => !!o && (LIVE.includes(o) || EXTRA.includes(o) || /^https:\/\/[a-z0-9-]+\.github\.io$/i.test(o)); // GitHub Pages sites are allowed too
 app.use((req, res, next) => {
-  if (LIVE.includes(req.headers.origin)) {
+  if (originOk(req.headers.origin)) {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Headers", "content-type");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");

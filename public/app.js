@@ -3,7 +3,9 @@ let history = [];
 let busy = false;
 let serverReady = false;
 // If opened with VS Code Live Server (port 5500/5501) or as a file, talk to the backend on port 3000
-const API=(["5500","5501"].includes(location.port)||location.protocol==="file:")?"http://localhost:3000":"";
+// Backend address: set window.WANDERLY_API in config.js when the page is hosted on GitHub Pages
+const API=(window.WANDERLY_API||"").replace(/\/+$/,"")||((["5500","5501"].includes(location.port)||location.protocol==="file:")?"http://localhost:3000":"");
+let checking=true;
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function inline(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>")}
 function md(text){
@@ -47,7 +49,7 @@ function demoReply(q){
 }
 
 
-function status(){$("status").textContent=serverReady?"Connected: AI mode":"Offline demo mode (server has no API key)"}
+function status(){$("status").textContent=checking?"Connecting to server (can take up to a minute)...":serverReady?"Connected: AI mode":"Offline demo mode (server has no API key)"}
 async function post(url,payload){
   const r=await fetch(API+url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
   const data=await r.json().catch(()=>({}));
@@ -82,6 +84,7 @@ async function send(text){
   const wait=add("bot",'<span class="dots"><span></span><span></span><span></span></span>');
   try{
     let reply;
+    if(checking) await ready;
     if(serverReady) reply=await aiReply();
     else {await new Promise(r=>setTimeout(r,700));reply=demoReply(text)}
     history.push({role:"assistant",content:reply});
@@ -100,6 +103,7 @@ async function plan(pref){
   add("user",esc(summary));
   const wait=add("bot",'<p>Building your plan in 3 steps: understanding your needs, drafting, then reviewing. This takes about 20 to 40 seconds.</p><span class="dots"><span></span><span></span><span></span></span>');
   try{
+    if(checking) await ready;
     if(!serverReady) throw new Error("Trip planning needs the AI server key. Add GEMINI_API_KEY to .env and restart.");
     const d=await post("/api/plan",{preferences:pref});
     history.push({role:"user",content:summary},{role:"assistant",content:d.reply});
@@ -137,4 +141,4 @@ $("planForm").addEventListener("submit",e=>{
   plan(pref);
 });
 welcome();status();renderCtx();
-fetch(API+"/api/health").then(r=>r.json()).then(d=>{serverReady=!!d.configured;status()}).catch(()=>status());
+const ready=fetch(API+"/api/health").then(r=>r.json()).then(d=>{serverReady=!!d.configured}).catch(()=>{}).finally(()=>{checking=false;status()});
